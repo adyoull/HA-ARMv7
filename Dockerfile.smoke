@@ -1,0 +1,36 @@
+# syntax=docker/dockerfile:1
+#
+# Smoke test for the armv7 wheels-only strategy.
+# Installs ONLY prebuilt wheels (PyPI manylinux armv7l + the community
+# antonypauly/HADependencies glibc index) for the packages that have no
+# PyPI armv7 wheel at the HA 2026.12.2 pins, then imports them.
+# No compilation happens in this image. QEMU (or native AArch32) is used
+# only to execute the armv7 binaries.
+FROM python:3.14-slim-trixie
+
+RUN pip install --no-cache-dir --only-binary=:all: \
+      --extra-index-url https://antonypauly.github.io/HADependencies/simple/ \
+      adb-shell==0.4.4 \
+      androidtv==0.0.75 \
+      audioop-lts==0.2.2 \
+      bleak-esphome==4.0.0 \
+      bleak-smlight==1.1.0 \
+      cached-ipaddress==1.1.2 \
+      ciso8601==2.4.1 \
+      dbus-fast==5.2.0 \
+      fnv-hash-fast==2.0.3 \
+      gazetteer-matcher==1.1.0 \
+      lru-dict==1.4.1 \
+      numpy==2.3.2 \
+      Pillow==13.0.0 \
+      psutil==7.2.2 \
+      pymicro-vad==1.0.1 \
+      PyNaCl==1.6.2 \
+      pyspeex-noise==1.0.2 \
+      PyTurboJPEG==1.8.3 \
+      PyYAML==6.0.3 \
+      pycryptodome==3.24.1
+
+RUN python -c "import numpy, PIL, yaml, ciso8601, dbus_fast, lru, psutil, nacl, pymicro_vad, pyspeex_noise, cached_ipaddress, fnv_hash_fast, gazetteer_matcher, bleak_esphome, bleak_smlight, audioop, turbojpeg, Crypto; from pymicro_vad import MicroVad; MicroVad(); import numpy as _np; assert _np.array([1,2,3], dtype=_np.float32).sum() == 6.0; assert (_np.ones((3,3)) @ _np.ones((3,3)))[0,0] == 3.0; print('SMOKE_OK')"
+
+CMD ["python", "-c", "import numpy, PIL, yaml, ciso8601, dbus_fast, lru, psutil, nacl, pymicro_vad, pyspeex_noise, cached_ipaddress, fnv_hash_fast, gazetteer_matcher, bleak_esphome, bleak_smlight, audioop, turbojpeg, Crypto; from pymicro_vad import MicroVad; MicroVad(); import numpy as _np; assert _np.array([1,2,3], dtype=_np.float32).sum() == 6.0; print('SMOKE_OK')"]
