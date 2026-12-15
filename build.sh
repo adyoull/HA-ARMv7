@@ -17,13 +17,11 @@ cd "$(dirname "$0")"
 # ------------------------------------------------------------------ config ---
 PLATFORM="linux/arm/v7"
 IMAGE="ha-armv7"                                   # local tag
-GHCR_OWNER="${GHCR_OWNER:-adyoull}"                # ghcr.io/<owner>/ha-armv7
+GHCR_OWNER="${GHCR_OWNER:-jeynek}"                 # ghcr.io/<owner>/ha-armv7
 REGISTRY="ghcr.io/${GHCR_OWNER}/ha-armv7"
 REV="${REV:-r1}"                                   # revision suffix, e.g. 2026.7.4-r1
 BUILD_JOBS="${BUILD_JOBS:-8}"                      # compile parallelism (32 GB host -> 8)
-INTEGRATIONS="${INTEGRATIONS:-default_config androidtv_remote backup cast co2signal \
-dlna_dmr dlna_dms duckdns forecast_solar hue ipp met mobile_app modbus nest onvif \
-openuv radio_browser samsungtv shelly sun tuya upnp wiz zha}"
+INTEGRATIONS="${INTEGRATIONS:-$(grep -vE '^[[:space:]]*(#|$)' integrations.txt | tr '\n' ' ')}"
 
 log()  { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 die()  { printf '\n\033[1;31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }

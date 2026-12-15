@@ -1,0 +1,38 @@
+# Built-in Home Assistant integrations to pre-install at image build time.
+# One domain per line. Lines starting with # are ignored.
+# Based on /config/.storage/core.config_entries + configuration.yaml of the target instance.
+default_config
+androidtv
+androidtv_remote
+backup
+bluetooth
+cast
+cloud
+esphome
+fibaro
+go2rtc
+google_assistant
+homekit_controller
+ibeacon
+localtuya
+met
+miio2
+mobile_app
+mqtt
+onedrive
+oralb
+radio_browser
+raspberry_pi
+rpi_power
+shopping_list
+smartthings
+sonoff
+sun
+systemmonitor
+tailscale
+tuya
+upnp
+wake_on_lan
+xiaomi_ble
+xiaomi_cloud_map_extractor
+yeelight
