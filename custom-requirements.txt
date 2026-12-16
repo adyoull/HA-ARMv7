@@ -10,9 +10,12 @@ python-miio==0.5.12
 # custom component: sonoff 3.9.3
 pycryptodome==3.24.1
 # custom component: xiaomi_cloud_map_extractor v3.0.0-alpha-14
+# custom component: better_xiaomi_cloud_map_extractor v1.3.1
 pybase64==1.5.3
 vacuum-map-parser-base==0.1.5
 vacuum-map-parser-roborock==0.1.5
 vacuum-map-parser-viomi==0.1.3
 vacuum-map-parser-roidmi==0.1.3
 vacuum-map-parser-dreame==0.1.3
+vacuum-map-parser-ijai==0.1.2
+vacuum-map-parser-xiaomi==0.1.4

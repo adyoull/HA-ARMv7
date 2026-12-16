@@ -152,7 +152,8 @@ checks = [
     "aiogithubapi", "construct", "python-miio", "pycryptodome", "pybase64",
     "pillow", "bleak-smlight", "pyatv", "miniaudio", "vacuum-map-parser-base", "vacuum-map-parser-roborock",
     "vacuum-map-parser-viomi", "vacuum-map-parser-roidmi",
-    "vacuum-map-parser-dreame", "paho-mqtt", "go2rtc-client",
+    "vacuum-map-parser-dreame", "vacuum-map-parser-ijai",
+    "vacuum-map-parser-xiaomi", "paho-mqtt", "go2rtc-client",
 ]
 missing = []
 for pkg in checks:
