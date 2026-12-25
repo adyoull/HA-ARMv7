@@ -1,0 +1,72 @@
+name: Smoke armv7 wheels
+
+# Limited-scope smoke test (manual dispatch only):
+# builds a minimal linux/arm/v7 image that installs ONLY prebuilt wheels
+# (no compilation) and imports them. Runs on BOTH x86_64 and arm64 hosted
+# runners; the host architecture is printed first and no step assumes it.
+# QEMU is used only to execute the armv7 binaries during the final
+# docker buildx / run.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-armv7-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: Smoke wheels (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    steps:
+      - name: Show host architecture (do not assume it)
+        run: |
+          echo "runner: ${{ matrix.os }}"
+          uname -m
+          uname -a
+          nproc || true
+
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up QEMU (armv7 user-mode emulation, no-op if native)
+        uses: docker/setup-qemu-action@v4.4.0
+        with:
+          platforms: arm
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1
+        with:
+          driver: docker-container
+
+      - name: Check how armv7 binaries execute on this host (informational)
+        run: |
+          # armv7 on arm64: /etc/apk/arch tells the truth even when
+          # `uname -m` reports the kernel arch (aarch64). On x86_64 the
+          # container runs under QEMU user-mode. Either way the build
+          # below only unpacks prebuilt wheels.
+          docker run --rm --platform linux/arm/v7 alpine:3.24 \
+            sh -c 'echo "apk-arch=$(cat /etc/apk/arch 2>/dev/null || echo none)"; echo "uname-m=$(uname -m)"'
+
+      - name: Build smoke image (prebuilt wheels only, no compilation)
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          file: Dockerfile.smoke
+          platforms: linux/arm/v7
+          push: false
+          load: true
+          tags: ha-armv7-smoke:local
+          provenance: false
+
+      - name: Run import smoke test inside the armv7 image
+        run: |
+          docker run --rm --platform linux/arm/v7 ha-armv7-smoke:local
